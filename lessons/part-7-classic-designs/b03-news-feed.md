@@ -64,9 +64,107 @@ flowchart LR
 - Kafka decouples posting from fan-out, so a celebrity spike creates lag, not failed posts.
 - Hot posts: in-process caches and key replication for viral post bodies and counters.
 
+## Data model
+
+```text
+posts            (Postgres or Cassandra, sharded by author_id)
+  post_id (Snowflake), author_id, body, media_keys, created_at, visibility, status
+
+follows          (sharded by follower_id; a reverse table sharded by followee_id for fan-out)
+  follower_id, followee_id, created_at
+
+feed:{user_id}   (Redis sorted set, capped at ~800 entries)
+  member = post_id, score = created_at (or ranking score)
+
+celebrity_timeline:{author_id}   (Redis sorted set of recent post IDs, heavily cached)
+
+post_counters    (likes, comments: sharded counters, async aggregated)
+```
+
+## Fan-out flow
+
+```mermaid
+sequenceDiagram
+    participant A as Author
+    participant PS as Post service
+    participant K as Kafka
+    participant FO as Fan-out workers
+    participant G as Follow graph
+    participant FC as Feed cache
+    A->>PS: create post
+    PS->>PS: persist post (+ outbox)
+    PS->>FC: add to author's own feed (read-your-writes)
+    PS->>K: PostCreated (key = author_id)
+    K->>FO: consume
+    FO->>G: followers of author (paged)
+    alt author has < 1M followers
+        FO->>FC: ZADD feed:{follower} for each active follower (batched pipelines)
+    else celebrity
+        FO->>FC: ZADD celebrity_timeline:{author} only
+    end
+```
+
+Reading the feed: `ZREVRANGE feed:{user}` for IDs, plus the recent posts of the celebrities the user follows, merged and ranked, then hydrated in batches from the post cache.
+
+## Failure scenarios
+
+| Scenario | Impact | Handling |
+|---|---|---|
+| Fan-out workers lag (big spike) | Followers see posts late | Kafka absorbs; autoscale workers on lag; author still sees their post |
+| Feed cache lost | Feeds empty | Rebuild on demand from follows + recent posts (pull) for active users; warm gradually |
+| Post deleted after fan-out | Stale IDs in feeds | Filter at hydration; async cleanup |
+| Celebrity posts at peak | Hot timeline key | Cached in-process and replicated; pull model avoids write storms |
+| Post store shard down | Some posts can't hydrate | Skip missing posts; show the rest |
+
+## Scaling to 10×
+
+- Fan-out writes grow with posts × followers: lower the celebrity threshold, skip inactive users, and store only IDs.
+- Feed cache memory: cap list length, evict inactive users, compact encodings.
+- Ranking becomes the expensive part: precompute candidates, score with a separate ranking service, cache ranked pages briefly.
+
+## Interviewer follow-ups
+
+1. **"Push or pull?"** → Hybrid: push for normal authors, pull for celebrities, merged at read time.
+2. **"Where's the threshold?"** → A follower count (around 1M, tuned by measuring fan-out cost versus read-time merge cost).
+3. **"How do new followers see old posts?"** → On follow, backfill recent posts from the followee into the follower's feed asynchronously.
+4. **"How is the like count shown?"** → From sharded or batched counters, eventually consistent and approximate for large numbers.
+
+---
+
 ## Defend it
 
 > "Hybrid fan-out: posts from normal accounts are pushed as IDs into followers' Redis feed lists via Kafka workers, while celebrity posts are pulled at read time from a heavily cached per-author timeline and merged. Feeds hold IDs only and are hydrated in batches from a post cache. Authors see their own post immediately, everyone else within seconds, and counts are approximate and eventually consistent."
+
+---
+
+## Check yourself
+
+<details>
+<summary>1. Why does pure fan-out-on-write fail for celebrities?</summary>
+
+One post must be written into every follower's feed: 100M writes for a big account, taking minutes and creating massive load spikes each time they post.
+</details>
+
+<details>
+<summary>2. Why store only post IDs in feed lists?</summary>
+
+It keeps feeds small (more users fit in memory) and avoids updating millions of copies when a post is edited or deleted; bodies are hydrated from a post cache at read time.
+</details>
+
+<details>
+<summary>3. How does the author see their post immediately if fan-out is async?</summary>
+
+The post service inserts it into the author's own feed synchronously (or the client renders it locally), so read-your-writes holds for the author while others receive it via fan-out.
+</details>
+
+---
+
+## Recap
+
+- Hybrid fan-out: push IDs for normal authors, pull celebrity timelines at read time.
+- Feeds are capped ID lists in Redis, hydrated in batches; counters are separate and approximate.
+- Kafka decouples posting from fan-out; lag is the health signal.
+- Read-your-writes for authors; deletes filtered at hydration.
 
 ---
 

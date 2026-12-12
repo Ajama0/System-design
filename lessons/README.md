@@ -12,17 +12,23 @@ Most system design material teaches you to name components. This course is built
 
 Each part is a folder, and each lesson is one file. Open a part folder to see its lessons, or follow the **Next** link at the bottom of every lesson.
 
-Every HLD lesson (Parts 0 to 5) follows the same shape:
+Lessons in Parts 0 to 5 are built from these sections. The core lessons (caching, replication, sharding, queues, resilience and so on) include all of them:
 
+- **What you'll learn**: the takeaways, up front
 - **Why it matters**: the problem the concept solves
-- **The concept**: explanation and diagrams
+- **The concept**: explanation, diagrams and the mechanics underneath
+- **Worked example**: the concept applied to a concrete system with numbers
 - **Trade-offs**: what you gain and what you pay
-- **In Spring Boot**: a small snippet, for the important concepts
+- **In Spring Boot**: a snippet, for the important concepts
+- **Failure modes**: what breaks, how you'd notice, and how you'd mitigate it
+- **At scale**: what changes at 10x and 100x
+- **The follow-up ladder**: the "why?" questions an interviewer asks next, three or four levels deep, with answers
 - **Defend it**: a short answer to say out loud in the interview
 - **Common mistakes**: the ones that cost candidates the round
 - **Check yourself**: questions with hidden answers. Answer first, then click
+- **Recap**
 
-Part 6 (internals) ends each lesson with **what it means for your design**. Part 7 (classic designs) follows the interview framework: requirements, estimates, API, architecture diagram, then the deep dives.
+Part 6 (internals) lessons go one level down and end with **what it means for your design**, a follow-up ladder and a quiz. Part 7 (classic designs) follows the interview framework: requirements, estimates, API, data model, architecture diagrams, the deep dives, failure scenarios, scaling to 10x and the interviewer's follow-ups.
 
 The snippets target Java 21+ and Spring Boot 3/4 with common libraries (Spring Data JPA, Spring Kafka, Spring Cloud Gateway, Resilience4j, AWS SDK v2, Micrometer). They show the shape of an implementation, not a finished library.
 

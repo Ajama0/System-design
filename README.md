@@ -87,17 +87,25 @@ flowchart LR
 3. **Say the "Defend it" answers out loud**, then rephrase them in your own words for a different system.
 4. **Move on to [Part 6, Internals](lessons/part-6-internals/README.md) and [Part 7, Classic designs](lessons/part-7-classic-designs/README.md).** Use Part 6 when you want to understand *why* something behaves the way it does. Use Part 7 to practise: attempt each design yourself, timed, before reading it.
 
-Each lesson in Parts 0 to 5 has the same shape:
+Lessons in Parts 0 to 5 are built from these sections, and the core lessons include all of them:
 
 | Section | What it gives you |
 |---|---|
+| **What you'll learn** | The takeaways, up front |
 | **Why it matters** | The problem the concept solves |
-| **The concept** | The explanation, with diagrams |
+| **The concept** | The explanation, diagrams and mechanics |
+| **Worked example** | The concept applied to a real system with numbers |
 | **Trade-offs** | What you gain and what you pay |
-| **In Spring Boot** | A small snippet for the important concepts |
+| **In Spring Boot** | A snippet for the important concepts |
+| **Failure modes** | What breaks, how you notice, how you mitigate |
+| **At scale** | What changes at 10x and 100x |
+| **The follow-up ladder** | The interviewer's next three or four "why?" questions, answered |
 | **Defend it** | A short answer to say out loud |
 | **Common mistakes** | What costs candidates the round |
 | **Check yourself** | Questions with hidden answers |
+| **Recap** | The lesson in a few bullets |
+
+The internals lessons (Part 6) and classic designs (Part 7) follow the same spirit: mechanisms first, then failure scenarios, scaling and follow-up questions.
 
 The snippets target Java 21+ and Spring Boot 3/4 with common libraries (Spring Data JPA, Spring Kafka, Spring Cloud Gateway, Resilience4j, AWS SDK v2, Micrometer). They're illustrative, showing the shape of an implementation rather than a finished library.
 

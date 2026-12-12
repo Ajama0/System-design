@@ -52,6 +52,71 @@ etcd (Kubernetes), Consul, ZooKeeper (ZAB, a similar protocol), Kafka KRaft (clu
 - A minority partition can't make progress, by design (CP).
 - Spread nodes across three AZs so one AZ loss keeps a majority.
 
+## Going deeper
+
+### Why consensus is hard
+
+- Messages can be delayed, reordered, duplicated or lost; nodes can crash and restart; clocks can't be trusted.
+- The **FLP result** proves that no deterministic algorithm can guarantee consensus in a fully asynchronous system if even one node may crash. Practical protocols (Raft, Paxos) stay **safe** always and are **live** (make progress) when the network behaves reasonably, using timeouts and randomisation.
+
+### Raft details that come up
+
+**Terms and votes:**
+- Each term has at most one leader. A node increments its term to start an election and votes for itself.
+- A node grants at most one vote per term, and only to a candidate whose log is at least as up to date (higher last-entry term, or same term and at least as long).
+- Any message with a higher term makes the receiver update its term and step down to follower.
+
+**Log matching:**
+- Each `AppendEntries` includes the index and term of the entry before the new ones; a follower rejects it if its log doesn't match there.
+- The leader then backs up and resends earlier entries until the logs match, overwriting the follower's conflicting uncommitted entries. All logs converge to the leader's.
+
+**Commit rule subtlety:** a leader only counts replicas for entries **from its own term** to decide commitment; earlier-term entries become committed indirectly once a current-term entry after them is committed. (This prevents a subtle case where an entry replicated to a majority could still be overwritten.)
+
+**Linearizable reads:**
+- Reading from a follower may be stale.
+- Reading from the leader is only safe if it's still the leader: a deposed leader that doesn't know it yet could serve stale data.
+- Solutions: **ReadIndex** (leader confirms leadership with a heartbeat round to a majority before serving the read) or **leader leases** (time-bounded leadership, relying on bounded clock drift). etcd offers linearizable reads (default) and faster serializable (possibly stale) reads.
+
+**Membership changes:** adding or removing nodes safely uses joint consensus or one-node-at-a-time changes, so two disjoint majorities can never exist during the transition.
+
+**Snapshots and log compaction:** the log can't grow forever; nodes snapshot their state machine and discard the log prefix. Slow or new followers receive the snapshot (`InstallSnapshot`) instead of the full log.
+
+### Paxos, Multi-Paxos, ZAB
+
+- **Paxos** solves consensus on a single value with proposers, acceptors and two phases (prepare/promise, accept/accepted). Correct but notoriously hard to understand and to extend to a log.
+- **Multi-Paxos** runs Paxos for a sequence of values with a stable leader, effectively similar to Raft.
+- **ZAB** (ZooKeeper Atomic Broadcast) is a leader-based protocol with similar guarantees.
+- **Raft** was designed for understandability, with the same fault tolerance; most modern systems use it.
+
+### Using consensus in designs
+
+Consensus systems are for **coordination**, not bulk data:
+
+| Use | Example |
+|---|---|
+| Leader election | Patroni (Postgres), Kafka controller (KRaft), schedulers |
+| Distributed locks and leases | etcd leases, ZooKeeper ephemeral nodes (with fencing) |
+| Configuration and service discovery | Kubernetes (etcd), Consul |
+| Shard maps and metadata | Which node owns which shard |
+| Strongly consistent data per range | CockroachDB, TiKV, Spanner (consensus per data range, many groups in parallel) |
+
+Distributed SQL databases scale consensus by running **many Raft groups**, one per range of keys, so writes to different ranges proceed in parallel.
+
+### Performance characteristics
+
+- Every write needs a majority round trip and durable log writes: single-digit milliseconds within a region, tens to hundreds across regions.
+- Throughput is limited by the leader; batching and pipelining help.
+- Placing nodes across three AZs survives one AZ loss; across three regions survives a region loss at the cost of cross-region write latency.
+
+## The follow-up ladder
+
+1. **"How does etcd stay consistent?"** → Raft: the leader appends writes and commits them once a majority has them; any new leader must have every committed entry.
+2. **"What happens if the leader is partitioned away?"** → The majority side elects a new leader with a higher term; the old leader can't commit anything without a majority and steps down when it sees the higher term.
+3. **"Can a deposed leader serve a stale read?"** → It could if reads skipped a leadership check, so linearizable reads use ReadIndex or leases.
+4. **"Why not store all your data in etcd?"** → Every write goes through one leader and a majority round trip, and the whole dataset is meant to fit in memory; it's for small coordination data.
+
+---
+
 ## Defend it
 
 > "The shard map and leader election live in etcd, which uses Raft: writes commit once a majority of the three nodes has them, and any new leader must have every committed entry. One AZ can fail and the cluster keeps working. I wouldn't put high-volume data in etcd; it's for small, critical coordination data."
@@ -63,6 +128,33 @@ etcd (Kubernetes), Consul, ZooKeeper (ZAB, a similar protocol), Kafka KRaft (clu
 
 A majority of 4 is 3, so it tolerates only 1 failure, the same as 3 nodes (majority 2). The extra node adds cost and slightly slower commits without adding tolerance. Odd sizes are used for that reason.
 </details>
+
+<details>
+<summary>Why does Raft require a candidate's log to be at least as up to date as the voter's?</summary>
+
+Committed entries are on a majority, and a candidate needs votes from a majority, so at least one voter has every committed entry. That voter refuses candidates with less complete logs, guaranteeing any elected leader has all committed entries.
+</details>
+
+<details>
+<summary>How do distributed SQL databases get high write throughput from consensus?</summary>
+
+They split data into many ranges, each its own Raft group with its own leader, so writes to different ranges are replicated in parallel across the cluster.
+</details>
+
+<details>
+<summary>What does the FLP result mean in practice?</summary>
+
+No consensus algorithm can guarantee progress in a fully asynchronous network with crash failures. Practical protocols always stay safe and rely on timeouts and randomisation to make progress when the network is reasonably behaved.
+</details>
+
+---
+
+## Recap
+
+- Consensus needs a majority quorum: 2f + 1 nodes tolerate f failures.
+- Raft: terms, elections with up-to-date-log voting, log replication with matching checks, commit by majority (for current-term entries).
+- Linearizable reads need a leadership check (ReadIndex or leases).
+- Use consensus for coordination data, or shard it into many groups for databases.
 
 ---
 

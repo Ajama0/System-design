@@ -49,4 +49,68 @@ Next: [Part 6, Internals](../part-6-internals/README.md), then the classic desig
 
 ---
 
+## More pushbacks, with model answers
+
+| Interviewer says | Model answer |
+|---|---|
+| "Why not microservices from the start?" | "Team size and domain clarity decide it. With one team, a modular monolith with clear boundaries is faster and avoids distributed transactions; I'd split out the parts with different scaling or ownership needs, like media processing, first." |
+| "Why not serverless?" | "It's great for spiky, low-volume or event-driven work like thumbnail generation. For a steady, high-throughput API, cold starts, per-request pricing and connection limits to Postgres push me towards containers." |
+| "Can't you just use one big Postgres?" | "Up to the numbers: 1,500 writes/s and a few TB fit, with replicas and caching for reads. I'd shard when storage growth or write volume says so, and I'd pick the shard key now." |
+| "What if Kafka goes down?" | "Producers write through the outbox, so events wait safely in the database; consumers resume from committed offsets. The user-facing path doesn't depend on Kafka being up." |
+| "How do you handle a 10× spike tomorrow?" | "Reads are cached and CDN-served, so they absorb it. Writes queue in Kafka. The API autoscales, and beyond capacity we shed low-priority traffic at the edge." |
+| "How do you test this?" | "Contract tests between services, integration tests with Testcontainers, load tests with production-like data, and fault injection for timeouts and dependency failures." |
+| "What would you do differently with more time?" | Name the real gaps: multi-region, a stronger audit trail, better hot-key handling. Honesty about limits reads as seniority. |
+| "That's not how we'd do it." | "Interesting, what's the constraint I'm missing?" Then adapt if they reveal a real requirement, or explain your trade-off if it's preference. |
+
+## Mock prompts to practise
+
+Time yourself (45 minutes) and use the checklist above at the end:
+
+1. Design a URL shortener with analytics.
+2. Design a rate limiter for a public API.
+3. Design a news feed for 200M daily users.
+4. Design WhatsApp-style messaging.
+5. Design a notification service (push, SMS, email).
+6. Design Ticketmaster for a sell-out concert.
+7. Design a payment system for a marketplace.
+8. Design Instagram photo upload and delivery.
+9. Design search autocomplete.
+10. Design a top-K trending service.
+11. Design a distributed job scheduler.
+12. Design Uber's driver matching.
+13. Design a distributed cache.
+14. Design a metrics and logging pipeline.
+15. Design Google Docs-style collaborative editing.
+16. Design a hotel booking system.
+17. Design a web crawler.
+18. Design YouTube view counting.
+
+The first twelve have walkthroughs in [Part 7](../part-7-classic-designs/README.md). For the rest, apply the same framework and compare your design against the lessons it draws on (caching, sharding, CRDTs, stream processing).
+
+## Self-assessment rubric
+
+Score yourself 1 to 4 after each mock:
+
+| Dimension | 1 | 4 |
+|---|---|---|
+| Scoping | Jumped into boxes | Prioritised FRs, quantified NFRs per operation, stated out-of-scope |
+| Estimation | None or unused | Few numbers, each driving a decision |
+| Design | Missing paths | Every FR has a clear path; simple first |
+| Depth | Named technologies | Explained mechanisms on the two hardest problems |
+| Trade-offs | Only when asked | Unprompted, with costs and alternatives |
+| Failure | Happy path only | Covered node, AZ, dependency failure and degradation |
+| Communication | Disorganised | Signposted, checked in, handled pushback calmly |
+
+A consistent 3 or 4 across the board is a senior performance.
+
+---
+
+## Recap
+
+- Before finishing, run the checklist: every FR has a path, every NFR a mechanism, every box a reason, a cost and a failure story.
+- Answer pushback with numbers and mechanisms; concede when the interviewer reveals a real constraint.
+- Practise timed mocks, then score yourself honestly against the rubric.
+
+---
+
 **Next: [A1, Storage engines: B-trees vs LSM trees](../part-6-internals/a01-storage-engines.md)**
