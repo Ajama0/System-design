@@ -6,12 +6,12 @@
 
 **35 HLD lessons · 13 internals deep dives · 12 classic designs · Spring Boot snippets for the concepts that matter**
 
-[![Level](https://img.shields.io/badge/level-senior-f0196a?style=for-the-badge)](HLD.md)
+[![Level](https://img.shields.io/badge/level-senior-f0196a?style=for-the-badge)](lessons/README.md)
 [![Java](https://img.shields.io/badge/Java-21%2B-12121f?style=for-the-badge&logo=openjdk&logoColor=white)](#how-to-use-this-course)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3%2F4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](#how-to-use-this-course)
-[![Designs](https://img.shields.io/badge/classic_designs-12-12121f?style=for-the-badge)](DEEP_DIVE.md#part-b-classic-designs)
+[![Designs](https://img.shields.io/badge/classic_designs-12-12121f?style=for-the-badge)](lessons/part-7-classic-designs/README.md)
 
-[**Start with HLD →**](HLD.md) &nbsp;·&nbsp; [Deep dives](DEEP_DIVE.md) &nbsp;·&nbsp; [The interview framework](HLD.md#0-the-senior-system-design-interview) &nbsp;·&nbsp; [Pushback bank](HLD.md#34-the-hld-checklist-and-the-pushback-bank)
+[**Start the course →**](lessons/README.md) &nbsp;·&nbsp; [Internals](lessons/part-6-internals/README.md) &nbsp;·&nbsp; [Classic designs](lessons/part-7-classic-designs/README.md) &nbsp;·&nbsp; [The interview framework](lessons/part-0-the-interview/00-the-senior-interview.md) &nbsp;·&nbsp; [Pushback bank](lessons/part-5-putting-it-together/34-checklist-and-pushbacks.md)
 
 </div>
 
@@ -42,7 +42,7 @@ Every lesson ends with a **"Defend it"** answer: the two or three sentences that
 <td width="33%" valign="top">
 
 ### Mechanisms, not buzzwords
-The [deep dives](DEEP_DIVE.md) go one level down: WAL replication, Raft, MVCC, Kafka's ISR, consistent hashing. That's where you answer the second and third "why".
+The [internals lessons](lessons/part-6-internals/README.md) go one level down: WAL replication, Raft, MVCC, Kafka's ISR, consistent hashing. That's where you answer the second and third "why".
 
 </td>
 <td width="33%" valign="top">
@@ -60,13 +60,13 @@ The important concepts include a **Spring Boot snippet**: cache-aside, read/writ
 
 ```mermaid
 flowchart LR
-    P0["HLD Part 0<br/>The interview"] --> P1["HLD Part 1<br/>Foundations"]
-    P1 --> P2["HLD Part 2<br/>Building blocks"]
-    P2 --> P3["HLD Part 3<br/>Scale and reliability"]
-    P3 --> P4["HLD Part 4<br/>Production"]
-    P4 --> P5["HLD Part 5<br/>Checklist"]
-    P5 --> DA["Deep Dive A<br/>Internals"]
-    DA --> DB["Deep Dive B<br/>Classic designs"]
+    P0["Part 0<br/>The interview"] --> P1["Part 1<br/>Foundations"]
+    P1 --> P2["Part 2<br/>Building blocks"]
+    P2 --> P3["Part 3<br/>Scale and reliability"]
+    P3 --> P4["Part 4<br/>Production"]
+    P4 --> P5["Part 5<br/>Checklist"]
+    P5 --> DA["Part 6<br/>Internals"]
+    DA --> DB["Part 7<br/>Classic designs"]
 
     style P0 fill:#12121f,stroke:#f0196a,color:#fff
     style P1 fill:#12121f,stroke:#f0196a,color:#fff
@@ -82,12 +82,12 @@ flowchart LR
 
 ## How to use this course
 
-1. **Read [HLD.md](HLD.md) in order.** Each lesson builds on the previous ones.
+1. **Open the [`lessons`](lessons/README.md) folder and work through Parts 0 to 5 in order.** Each part is a folder and each lesson is one file, with Previous and Next links so you can move straight through.
 2. **Answer the "Check yourself" questions before revealing the answers.** If you can't explain it out loud, you can't defend it in an interview.
 3. **Say the "Defend it" answers out loud**, then rephrase them in your own words for a different system.
-4. **Move to [DEEP_DIVE.md](DEEP_DIVE.md).** Use Part A when you want to understand *why* something behaves the way it does. Use Part B to practise: attempt each design yourself, timed, before reading it.
+4. **Move on to [Part 6, Internals](lessons/part-6-internals/README.md) and [Part 7, Classic designs](lessons/part-7-classic-designs/README.md).** Use Part 6 when you want to understand *why* something behaves the way it does. Use Part 7 to practise: attempt each design yourself, timed, before reading it.
 
-Each HLD lesson has the same shape:
+Each lesson in Parts 0 to 5 has the same shape:
 
 | Section | What it gives you |
 |---|---|
@@ -103,129 +103,146 @@ The snippets target Java 21+ and Spring Boot 3/4 with common libraries (Spring D
 
 ---
 
+## Repository layout
+
+```text
+lessons/
+├── README.md                          ← course index: every lesson in one table
+├── part-0-the-interview/              ← each part is a folder with its own README
+├── part-1-foundations/
+├── part-2-building-blocks/
+├── part-3-scale-and-reliability/
+├── part-4-production/
+├── part-5-putting-it-together/
+├── part-6-internals/                  ← a01 to a13
+└── part-7-classic-designs/            ← b01 to b12
+```
+
+---
+
 ## Contents
 
 <details open>
-<summary><b>HLD Part 0 · The interview</b></summary>
+<summary><b>Part 0 · The interview</b></summary>
 
 | # | Lesson | You'll learn |
 |:-:|---|---|
-| 0 | [The senior system design interview](HLD.md#0-the-senior-system-design-interview) | The framework, timing, the NFR checklist, what makes an answer senior |
+| 0 | [The senior system design interview](lessons/part-0-the-interview/00-the-senior-interview.md) | The framework, timing, the NFR checklist, what makes an answer senior |
 
 </details>
 
 <details open>
-<summary><b>HLD Part 1 · Foundations</b></summary>
+<summary><b>Part 1 · Foundations</b></summary>
 
 | # | Lesson | You'll learn |
 |:-:|---|---|
-| 1 | [Latency, throughput and percentiles](HLD.md#1-latency-throughput-and-percentiles) | Little's Law, tail latency, latency budgets, numbers to know |
-| 2 | [Availability, SLIs, SLOs and error budgets](HLD.md#2-availability-slis-slos-and-error-budgets) | The nines, dependency maths, choosing targets per journey |
-| 3 | [Back-of-the-envelope estimation](HLD.md#3-back-of-the-envelope-estimation) | The four numbers that matter and the decision each one drives |
-| 4 | [CAP and PACELC](HLD.md#4-cap-and-pacelc) | CP vs AP per operation, the latency vs consistency trade-off |
-| 5 | [Consistency models](HLD.md#5-consistency-models) | Linearizable to eventual, read-your-writes, monotonic reads |
-| 6 | [Durability, RPO and RTO](HLD.md#6-durability-rpo-and-rto) | Layers of protection, what replication can't save you from |
+| 1 | [Latency, throughput and percentiles](lessons/part-1-foundations/01-latency-and-percentiles.md) | Little's Law, tail latency, latency budgets, numbers to know |
+| 2 | [Availability, SLIs, SLOs and error budgets](lessons/part-1-foundations/02-availability-and-slos.md) | The nines, dependency maths, choosing targets per journey |
+| 3 | [Back-of-the-envelope estimation](lessons/part-1-foundations/03-estimation.md) | The four numbers that matter and the decision each one drives |
+| 4 | [CAP and PACELC](lessons/part-1-foundations/04-cap-and-pacelc.md) | CP vs AP per operation, the latency vs consistency trade-off |
+| 5 | [Consistency models](lessons/part-1-foundations/05-consistency-models.md) | Linearizable to eventual, read-your-writes, monotonic reads |
+| 6 | [Durability, RPO and RTO](lessons/part-1-foundations/06-durability-rpo-rto.md) | Layers of protection, what replication can't save you from |
 
 </details>
 
 <details>
-<summary><b>HLD Part 2 · Building blocks</b></summary>
+<summary><b>Part 2 · Building blocks</b></summary>
 
 | # | Lesson | You'll learn |
 |:-:|---|---|
-| 7 | [Networking essentials](HLD.md#7-networking-essentials) | DNS, TCP/UDP, HTTP/2 and 3, TLS termination |
-| 8 | [Load balancers](HLD.md#8-load-balancers) | L4 vs L7, algorithms, liveness vs readiness |
-| 9 | [API gateways and reverse proxies](HLD.md#9-api-gateways-and-reverse-proxies) | Cross-cutting concerns, BFF, service mesh |
-| 10 | [API design](HLD.md#10-api-design) | REST semantics, cursor pagination, idempotency, gRPC vs GraphQL |
-| 11 | [Real-time communication](HLD.md#11-real-time-communication) | Polling, SSE, WebSockets, webhooks, scaling connections |
-| 12 | [CDNs](HLD.md#12-cdns) | Edge caching, cache keys, immutable assets |
-| 13 | [Caching](HLD.md#13-caching) | Cache-aside and friends, stampedes, hot keys, invalidation |
-| 14 | [Choosing and modelling a database](HLD.md#14-choosing-and-modelling-a-database) | SQL vs NoSQL from access patterns |
-| 15 | [Indexes](HLD.md#15-indexes) | Composite, covering, partial indexes and why they're ignored |
-| 16 | [Replication](HLD.md#16-replication) | Single, multi-leader, leaderless; sync vs async; failover |
-| 17 | [Partitioning and sharding](HLD.md#17-partitioning-and-sharding) | Shard keys, strategies, when to shard |
-| 18 | [Object storage](HLD.md#18-object-storage) | Presigned and multipart uploads, lifecycle tiers |
-| 19 | [Queues and event streaming](HLD.md#19-queues-and-event-streaming) | Queue vs log, Kafka partitions, delivery semantics, DLQs |
-| 20 | [Search, time-series and other specialised stores](HLD.md#20-search-time-series-and-other-specialised-stores) | Inverted indexes, CDC-fed indexes, picking the right store |
+| 7 | [Networking essentials](lessons/part-2-building-blocks/07-networking.md) | DNS, TCP/UDP, HTTP/2 and 3, TLS termination |
+| 8 | [Load balancers](lessons/part-2-building-blocks/08-load-balancers.md) | L4 vs L7, algorithms, liveness vs readiness |
+| 9 | [API gateways and reverse proxies](lessons/part-2-building-blocks/09-api-gateways.md) | Cross-cutting concerns, BFF, service mesh |
+| 10 | [API design](lessons/part-2-building-blocks/10-api-design.md) | REST semantics, cursor pagination, idempotency, gRPC vs GraphQL |
+| 11 | [Real-time communication](lessons/part-2-building-blocks/11-real-time-communication.md) | Polling, SSE, WebSockets, webhooks, scaling connections |
+| 12 | [CDNs](lessons/part-2-building-blocks/12-cdns.md) | Edge caching, cache keys, immutable assets |
+| 13 | [Caching](lessons/part-2-building-blocks/13-caching.md) | Cache-aside and friends, stampedes, hot keys, invalidation |
+| 14 | [Choosing and modelling a database](lessons/part-2-building-blocks/14-choosing-a-database.md) | SQL vs NoSQL from access patterns |
+| 15 | [Indexes](lessons/part-2-building-blocks/15-indexes.md) | Composite, covering, partial indexes and why they're ignored |
+| 16 | [Replication](lessons/part-2-building-blocks/16-replication.md) | Single, multi-leader, leaderless; sync vs async; failover |
+| 17 | [Partitioning and sharding](lessons/part-2-building-blocks/17-partitioning-and-sharding.md) | Shard keys, strategies, when to shard |
+| 18 | [Object storage](lessons/part-2-building-blocks/18-object-storage.md) | Presigned and multipart uploads, lifecycle tiers |
+| 19 | [Queues and event streaming](lessons/part-2-building-blocks/19-queues-and-streaming.md) | Queue vs log, Kafka partitions, delivery semantics, DLQs |
+| 20 | [Search, time-series and other specialised stores](lessons/part-2-building-blocks/20-specialised-stores.md) | Inverted indexes, CDC-fed indexes, picking the right store |
 
 </details>
 
 <details>
-<summary><b>HLD Part 3 · Scale and reliability patterns</b></summary>
+<summary><b>Part 3 · Scale and reliability patterns</b></summary>
 
 | # | Lesson | You'll learn |
 |:-:|---|---|
-| 21 | [Stateless services and horizontal scaling](HLD.md#21-stateless-services-and-horizontal-scaling) | Externalising state, autoscaling signals |
-| 22 | [Resilience: timeouts, retries, circuit breakers, bulkheads](HLD.md#22-resilience-timeouts-retries-circuit-breakers-bulkheads) | Stopping cascading failures |
-| 23 | [Backpressure and load shedding](HLD.md#23-backpressure-and-load-shedding) | Bounded queues, lag, shedding by priority |
-| 24 | [Rate limiting](HLD.md#24-rate-limiting) | Token bucket and friends, distributed limits, fail open vs closed |
-| 25 | [Concurrency control and contention](HLD.md#25-concurrency-control-and-contention) | Atomic updates, optimistic and pessimistic locks, fencing |
-| 26 | [Transactions across services: 2PC, sagas and the outbox](HLD.md#26-transactions-across-services-2pc-sagas-and-the-outbox) | Compensations, the dual-write problem |
-| 27 | [Idempotency and delivery semantics](HLD.md#27-idempotency-and-delivery-semantics) | Idempotency keys, deduplicating consumers |
-| 28 | [Unique ID generation](HLD.md#28-unique-id-generation) | UUID v7, Snowflake, ranges, short codes |
+| 21 | [Stateless services and horizontal scaling](lessons/part-3-scale-and-reliability/21-stateless-and-horizontal-scaling.md) | Externalising state, autoscaling signals |
+| 22 | [Resilience: timeouts, retries, circuit breakers, bulkheads](lessons/part-3-scale-and-reliability/22-resilience-patterns.md) | Stopping cascading failures |
+| 23 | [Backpressure and load shedding](lessons/part-3-scale-and-reliability/23-backpressure-and-load-shedding.md) | Bounded queues, lag, shedding by priority |
+| 24 | [Rate limiting](lessons/part-3-scale-and-reliability/24-rate-limiting.md) | Token bucket and friends, distributed limits, fail open vs closed |
+| 25 | [Concurrency control and contention](lessons/part-3-scale-and-reliability/25-concurrency-control.md) | Atomic updates, optimistic and pessimistic locks, fencing |
+| 26 | [Transactions across services: 2PC, sagas and the outbox](lessons/part-3-scale-and-reliability/26-distributed-transactions.md) | Compensations, the dual-write problem |
+| 27 | [Idempotency and delivery semantics](lessons/part-3-scale-and-reliability/27-idempotency.md) | Idempotency keys, deduplicating consumers |
+| 28 | [Unique ID generation](lessons/part-3-scale-and-reliability/28-unique-ids.md) | UUID v7, Snowflake, ranges, short codes |
 
 </details>
 
 <details>
-<summary><b>HLD Part 4 · Running it in production</b></summary>
+<summary><b>Part 4 · Running it in production</b></summary>
 
 | # | Lesson | You'll learn |
 |:-:|---|---|
-| 29 | [Observability](HLD.md#29-observability) | RED/USE, SLO burn-rate alerts, tracing across queues |
-| 30 | [Security](HLD.md#30-security) | OAuth2/OIDC, object-level authorisation, data protection |
-| 31 | [Multi-region and disaster recovery](HLD.md#31-multi-region-and-disaster-recovery) | Active-passive vs active-active, the data problem |
-| 32 | [Deployments, migrations and evolving a system](HLD.md#32-deployments-migrations-and-evolving-a-system) | Canaries, expand and contract, strangler fig |
-| 33 | [Cost and capacity planning](HLD.md#33-cost-and-capacity-planning) | Where the money goes and the levers |
+| 29 | [Observability](lessons/part-4-production/29-observability.md) | RED/USE, SLO burn-rate alerts, tracing across queues |
+| 30 | [Security](lessons/part-4-production/30-security.md) | OAuth2/OIDC, object-level authorisation, data protection |
+| 31 | [Multi-region and disaster recovery](lessons/part-4-production/31-multi-region-and-dr.md) | Active-passive vs active-active, the data problem |
+| 32 | [Deployments, migrations and evolving a system](lessons/part-4-production/32-deployments-and-migrations.md) | Canaries, expand and contract, strangler fig |
+| 33 | [Cost and capacity planning](lessons/part-4-production/33-cost-and-capacity.md) | Where the money goes and the levers |
 
 </details>
 
 <details>
-<summary><b>HLD Part 5 · Putting it together</b></summary>
+<summary><b>Part 5 · Putting it together</b></summary>
 
 | # | Lesson | You'll learn |
 |:-:|---|---|
-| 34 | [The HLD checklist and the pushback bank](HLD.md#34-the-hld-checklist-and-the-pushback-bank) | A pre-submit checklist and answers to common pushbacks |
+| 34 | [The HLD checklist and the pushback bank](lessons/part-5-putting-it-together/34-checklist-and-pushbacks.md) | A pre-submit checklist and answers to common pushbacks |
 
 </details>
 
 <details>
-<summary><b>Deep Dive Part A · Internals</b></summary>
+<summary><b>Part 6 · Internals</b></summary>
 
 | # | Lesson | You'll learn |
 |:-:|---|---|
-| A1 | [Storage engines: B-trees vs LSM trees](DEEP_DIVE.md#a1-storage-engines-b-trees-vs-lsm-trees) | Why some stores are write-optimised |
-| A2 | [Transactions, isolation levels and MVCC](DEEP_DIVE.md#a2-transactions-isolation-levels-and-mvcc) | Lost updates, write skew, what each level allows |
-| A3 | [Replication internals and failover](DEEP_DIVE.md#a3-replication-internals-and-failover) | WAL streaming, lost writes, split brain, fencing |
-| A4 | [Consensus and Raft](DEEP_DIVE.md#a4-consensus-and-raft) | Elections, log replication, majority quorums |
-| A5 | [Quorums and leaderless replication](DEEP_DIVE.md#a5-quorums-and-leaderless-replication) | N/W/R, read repair, hinted handoff |
-| A6 | [Consistent hashing and rebalancing](DEEP_DIVE.md#a6-consistent-hashing-and-rebalancing) | Rings, virtual nodes, logical shards, moving data live |
-| A7 | [Kafka internals](DEEP_DIVE.md#a7-kafka-internals) | ISR, idempotent producers, rebalancing, exactly-once |
-| A8 | [Redis internals](DEEP_DIVE.md#a8-redis-internals) | Single-threaded atomicity, persistence, cluster slots, locks |
-| A9 | [Time, clocks and ordering](DEEP_DIVE.md#a9-time-clocks-and-ordering) | Clock skew, Lamport and vector clocks, HLC |
-| A10 | [Conflict resolution and CRDTs](DEEP_DIVE.md#a10-conflict-resolution-and-crdts) | LWW, siblings, CRDT counters and sets |
-| A11 | [Probabilistic data structures](DEEP_DIVE.md#a11-probabilistic-data-structures) | Bloom filters, Count-Min Sketch, HyperLogLog |
-| A12 | [Geospatial indexing](DEEP_DIVE.md#a12-geospatial-indexing) | Geohash, quadtrees, S2/H3, moving points |
-| A13 | [Search internals](DEEP_DIVE.md#a13-search-internals) | Inverted indexes, BM25, scaling search |
+| A1 | [Storage engines: B-trees vs LSM trees](lessons/part-6-internals/a01-storage-engines.md) | Why some stores are write-optimised |
+| A2 | [Transactions, isolation levels and MVCC](lessons/part-6-internals/a02-transactions-and-mvcc.md) | Lost updates, write skew, what each level allows |
+| A3 | [Replication internals and failover](lessons/part-6-internals/a03-replication-internals.md) | WAL streaming, lost writes, split brain, fencing |
+| A4 | [Consensus and Raft](lessons/part-6-internals/a04-consensus-and-raft.md) | Elections, log replication, majority quorums |
+| A5 | [Quorums and leaderless replication](lessons/part-6-internals/a05-quorums-and-leaderless.md) | N/W/R, read repair, hinted handoff |
+| A6 | [Consistent hashing and rebalancing](lessons/part-6-internals/a06-consistent-hashing.md) | Rings, virtual nodes, logical shards, moving data live |
+| A7 | [Kafka internals](lessons/part-6-internals/a07-kafka-internals.md) | ISR, idempotent producers, rebalancing, exactly-once |
+| A8 | [Redis internals](lessons/part-6-internals/a08-redis-internals.md) | Single-threaded atomicity, persistence, cluster slots, locks |
+| A9 | [Time, clocks and ordering](lessons/part-6-internals/a09-time-and-clocks.md) | Clock skew, Lamport and vector clocks, HLC |
+| A10 | [Conflict resolution and CRDTs](lessons/part-6-internals/a10-crdts.md) | LWW, siblings, CRDT counters and sets |
+| A11 | [Probabilistic data structures](lessons/part-6-internals/a11-probabilistic-structures.md) | Bloom filters, Count-Min Sketch, HyperLogLog |
+| A12 | [Geospatial indexing](lessons/part-6-internals/a12-geospatial-indexing.md) | Geohash, quadtrees, S2/H3, moving points |
+| A13 | [Search internals](lessons/part-6-internals/a13-search-internals.md) | Inverted indexes, BM25, scaling search |
 
 </details>
 
 <details>
-<summary><b>Deep Dive Part B · Classic designs</b></summary>
+<summary><b>Part 7 · Classic designs</b></summary>
 
 | # | Design | The hard parts |
 |:-:|---|---|
-| B1 | [URL shortener and Pastebin](DEEP_DIVE.md#b1-url-shortener-and-pastebin) | Key generation, 301 vs 302, two-store writes, expiry |
-| B2 | [Distributed rate limiter](DEEP_DIVE.md#b2-distributed-rate-limiter) | Atomicity across gateways, hot clients, fail open |
-| B3 | [News feed](DEEP_DIVE.md#b3-news-feed) | Hybrid fan-out, the celebrity problem, hydration |
-| B4 | [Chat and messaging](DEEP_DIVE.md#b4-chat-and-messaging) | Delivery guarantees, ordering, presence |
-| B5 | [Notification system](DEEP_DIVE.md#b5-notification-system) | Deduplication, priorities, provider limits |
-| B6 | [Ticket booking](DEEP_DIVE.md#b6-ticket-booking) | No double booking, holds, waiting rooms |
-| B7 | [Payment system](DEEP_DIVE.md#b7-payment-system) | End-to-end idempotency, unknown outcomes, ledgers |
-| B8 | [Image and video upload and delivery](DEEP_DIVE.md#b8-image-and-video-upload-and-delivery) | Presigned multipart uploads, progressive processing |
-| B9 | [Search autocomplete](DEEP_DIVE.md#b9-search-autocomplete) | Precomputed tries, keystroke-rate serving |
-| B10 | [Top-K and trending](DEEP_DIVE.md#b10-top-k-and-trending) | Windowed stream counting, hot items |
-| B11 | [Distributed job scheduler](DEEP_DIVE.md#b11-distributed-job-scheduler) | SKIP LOCKED claiming, leases, idempotent runs |
-| B12 | [Ride sharing and proximity search](DEEP_DIVE.md#b12-ride-sharing-and-proximity-search) | 500k location writes/s, atomic driver assignment |
+| B1 | [URL shortener and Pastebin](lessons/part-7-classic-designs/b01-url-shortener-and-pastebin.md) | Key generation, 301 vs 302, two-store writes, expiry |
+| B2 | [Distributed rate limiter](lessons/part-7-classic-designs/b02-rate-limiter.md) | Atomicity across gateways, hot clients, fail open |
+| B3 | [News feed](lessons/part-7-classic-designs/b03-news-feed.md) | Hybrid fan-out, the celebrity problem, hydration |
+| B4 | [Chat and messaging](lessons/part-7-classic-designs/b04-chat.md) | Delivery guarantees, ordering, presence |
+| B5 | [Notification system](lessons/part-7-classic-designs/b05-notifications.md) | Deduplication, priorities, provider limits |
+| B6 | [Ticket booking](lessons/part-7-classic-designs/b06-ticket-booking.md) | No double booking, holds, waiting rooms |
+| B7 | [Payment system](lessons/part-7-classic-designs/b07-payments.md) | End-to-end idempotency, unknown outcomes, ledgers |
+| B8 | [Image and video upload and delivery](lessons/part-7-classic-designs/b08-image-and-video-upload.md) | Presigned multipart uploads, progressive processing |
+| B9 | [Search autocomplete](lessons/part-7-classic-designs/b09-autocomplete.md) | Precomputed tries, keystroke-rate serving |
+| B10 | [Top-K and trending](lessons/part-7-classic-designs/b10-top-k-and-trending.md) | Windowed stream counting, hot items |
+| B11 | [Distributed job scheduler](lessons/part-7-classic-designs/b11-job-scheduler.md) | SKIP LOCKED claiming, leases, idempotent runs |
+| B12 | [Ride sharing and proximity search](lessons/part-7-classic-designs/b12-ride-sharing.md) | 500k location writes/s, atomic driver assignment |
 
 </details>
 
@@ -291,6 +308,6 @@ The lessons are built from these primary sources. Go to them when you want the f
 
 <div align="center">
 
-**Start here: [HLD Lesson 0, the senior system design interview →](HLD.md#0-the-senior-system-design-interview)**
+**Start here: [Lesson 0, the senior system design interview →](lessons/part-0-the-interview/00-the-senior-interview.md)**
 
 </div>

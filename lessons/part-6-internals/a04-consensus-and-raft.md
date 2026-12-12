@@ -1,0 +1,69 @@
+# A4: Consensus and Raft
+
+> ← [A3, Replication internals and failover](a03-replication-internals.md) · [Course index](../README.md) · [Part 6: Internals](./README.md) · [A5, Quorums and leaderless replication](a05-quorums-and-leaderless.md) →
+
+## Why interviewers ask
+
+Leader election, distributed locks, configuration stores, Kafka's metadata (KRaft) and strongly consistent databases all rely on consensus. You should be able to explain how a cluster agrees despite failures.
+
+## The problem
+
+Several nodes must agree on a sequence of values (a replicated log) even if some crash and messages are delayed. The core rule is the **majority quorum**: with 2f + 1 nodes, the cluster tolerates f failures. That's why clusters have 3 or 5 nodes: 3 tolerate 1 failure, 5 tolerate 2. Adding a fourth node doesn't increase fault tolerance.
+
+## Raft in three parts
+
+**1. Leader election**
+- Nodes are followers, candidates or the leader. Time is divided into numbered **terms**.
+- The leader sends heartbeats. A follower that hears nothing for a randomised election timeout becomes a candidate, increments the term and asks for votes.
+- A node votes for at most one candidate per term, and only for a candidate whose log is at least as up to date as its own.
+- A candidate with a majority becomes leader. Randomised timeouts make split votes rare.
+
+**2. Log replication**
+- Clients send writes to the leader, which appends them to its log and sends them to followers.
+- Once a **majority** has stored an entry, it's **committed**, and the leader applies it and replies to the client.
+- Followers apply committed entries in the same order, so every node's state machine ends up identical.
+
+**3. Safety**
+- A committed entry is on a majority, and any new leader needs votes from a majority, so the two groups overlap: every new leader has every committed entry.
+- A stale leader (from an older term) is rejected as soon as it sees a higher term.
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant L as Leader
+    participant F1 as Follower 1
+    participant F2 as Follower 2
+    C->>L: write x=5
+    L->>F1: AppendEntries(term 3, x=5)
+    L->>F2: AppendEntries(term 3, x=5)
+    F1-->>L: ok
+    Note over L: majority (leader + F1) has it: committed
+    L-->>C: success
+    F2-->>L: ok (late is fine)
+```
+
+## Where you see it
+
+etcd (Kubernetes), Consul, ZooKeeper (ZAB, a similar protocol), Kafka KRaft (cluster metadata, replacing ZooKeeper), CockroachDB and TiDB (Raft per data range), Spanner (Paxos).
+
+## What it means for your design
+
+- Consensus is slow-ish (a majority round trip per write) and doesn't scale writes. Use it for **small, critical data**: leadership, locks, configuration, shard maps.
+- A minority partition can't make progress, by design (CP).
+- Spread nodes across three AZs so one AZ loss keeps a majority.
+
+## Defend it
+
+> "The shard map and leader election live in etcd, which uses Raft: writes commit once a majority of the three nodes has them, and any new leader must have every committed entry. One AZ can fail and the cluster keeps working. I wouldn't put high-volume data in etcd; it's for small, critical coordination data."
+
+## Check yourself
+
+<details>
+<summary>Why is a 4-node consensus cluster no more fault tolerant than a 3-node one?</summary>
+
+A majority of 4 is 3, so it tolerates only 1 failure, the same as 3 nodes (majority 2). The extra node adds cost and slightly slower commits without adding tolerance. Odd sizes are used for that reason.
+</details>
+
+---
+
+**Next: [A5, Quorums and leaderless replication](a05-quorums-and-leaderless.md)**
